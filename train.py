@@ -201,7 +201,7 @@ model = timm.create_model('resnet200', pretrained=False, num_classes=1)
 # edi tokay it hin  workes are like .. gpus..? not sure lmax fo rhits shsytem recommended was .. 2
 # settin got.. 1
 # but exmalpe ahd iseset to 4
-# K batch size.. adds.. it fuck swith somethign so.. dont just ranodmlyc hange it
+# K batch size.. adds.. it curseword swith somethign so.. dont just ranodmlyc hange it
 # nvm it jsut reduc the n ubme rof records bien gporeseesd each tiem
 # ther for reuc the cout ithis erro ie was tyig but tyhs. eyahy nto.. .. the isuse
 # may ahve to do with  liek how mcuh ram in your gpu or  whtaev erirtght
@@ -269,8 +269,8 @@ validation_loader = DataLoader(training_dataset, batch_size=32, num_workers=1)
 # um for nowi 'm goign toi valdiate aignast trianing though
 # but i'm tno scle aon hoth hwo y0ou join the data loader
 # to the data set i already craeted.
-# Jdeuss the  fuckgin osducr cod elcik handle o thspaist reatarded.
-# wom fuckgin ret ard wotte thi psage.
+# Jdeuss the  cursewordgin osducr cod elcik handle o thspaist reatarded.
+# wom cursewordgin ret ard wotte thi psage.
 # mabyh emapl of a custom model btw?
 # look siek it
 # has an init and a forward .. um..  ads a c onv a pol  sdo eos melaner. idk
@@ -285,13 +285,13 @@ optimizer = optim.AdamW(model.parameters(), lr=0.001)
 # un and eval calcs irght
 
 
-### begin code that in ee dto understand and write  in my own.. .... 
-  # TODO Mkae usre we squahs all thsi otu before pushing this up to armoete
-# TODO not sure how opten sourc this is.. and it's this method is heavilyk.. uh "referenced""
-# def train_one_epoch(epoch_index, tb_writer):
+### code that in ee dto understand  this better
+
+
 def train_one_epoch():
-    running_loss = 0.
-    last_loss = 0.
+    current_loss = 0.
+    avg_loss = 0.
+    iteration_count = 0
 
     # Here, we use enumerate(training_loader) instead of
     # iter(training_loader) so that we can track the batch
@@ -305,7 +305,7 @@ def train_one_epoch():
 
 
 
-        # RUns the model but for osmffaposdif sadufing bullshti fucking reaosn
+        # RUns the model but for osmffaposdif sadufing bullshti cursewording reaosn
         #     it's  finding some fujkdcign float somehaere
 
         # Make predictions for this batch
@@ -358,25 +358,37 @@ def train_one_epoch():
         labels = labels.unsqueeze(1)
         print("This is the shape of the target the output will be evaluted against ( should match output ) :",labels.shape)
         
-        loss = loss_fn(outputs, labels) 
+        loss = loss_fn(outputs, labels)
+
         loss.backward()
 
-        # Adjust learning weights
         optimizer.step()
 
-        # Gather data and report
-        running_loss += loss.item()
-        if i % 1000 == 999:
-            last_loss = running_loss / 1000 # loss per batch
-            print('  batch {} loss: {}'.format(i + 1, last_loss))
-            # tb_x = epoch_index * len(training_loader) + i + 1
-            # TOD remove dthe input arg for thei wrtier i/m. .jsut going to fgly blidn here
-            # tb_writer.add_scalar('Loss/train', last_loss, tb_x)
-            running_loss = 0.
+        current_loss += loss.item()
 
-    return last_loss
-### end code that in ee dto understand and write  in my own.. .... 
-  # TODO Mkae usre we squahs all thsi otu before pushing this up to armoete
+
+        # Not actualy used rn , dataset isn't large neough
+        # TODO thse nubmers hsouldnt' be arbitarry if we are ogin got use them
+#         if i % 1000 == 999:
+#             # make the result an average
+#             # of the 1,000 images rather than the most recent
+#             # it doesn't do that until you have large counts
+#             # not sure we need this
+#             result = running_loss / 1000
+#             running_loss = 0.
+         # starts at zero.. technicaly we'v eitreated once at this point.
+         # Idk coudl have starte dat one .. this made more sense
+         # now  we can take an average every "n" images
+         # not sure tehat makes sense
+         # um  and for small datasets even less so
+         # For large datsaets maybe forgetting some older, now outlier n umbers
+         # may be useful, but honestly just training more data will de-weight them
+        iteration_count += 1
+        avg_loss = current_loss / iteration_count
+
+
+    return avg_loss
+### end
   
 # i se eit doin gthe treiang istuff.. teh backporpagate thats what blakcored mes
 # and then update sthe learnign weights.
@@ -385,7 +397,7 @@ def train_one_epoch():
 # so that sone wpoic we nee dto train for 5 epics. 5 iterations it seem son the same data
 
 
-# again begin some heavily uh "refernced" code
+# 
 
 ### begin code that in ee dto understand and write  in my own.. .... 
   # TODO Mkae usre we squahs all thsi otu before pushing this up to armoete
@@ -412,6 +424,7 @@ epoch_number = 0
 # EPOCHS = 5
 EPOCHS = 10
 
+# Idk  why this is some.. good starting number
 best_vloss = 1_000_000.
 
 for epoch in range(EPOCHS):
@@ -425,7 +438,7 @@ for epoch in range(EPOCHS):
     
     # tod o restore if we wnt ot uswe thier.. writer
     # avg_loss = train_one_epoch(epoch_number, writer)
-    avg_loss = train_one_epoch()
+    avg_loss_for_current_epoch = train_one_epoch()
     
 
 
@@ -479,7 +492,7 @@ for epoch in range(EPOCHS):
             vloss = loss_fn(voutputs, vlabels)
             running_vloss += vloss
 
-    avg_vloss = running_vloss / (i + 1)
+    avg_vloss_for_current_epoch = running_vloss / (i + 1) # again this is all duplicated.. fix that..
     # print('LOSS train {} valid {}'.format(avg_loss, avg_vloss))
 
     # Log the running loss averaged per batch
@@ -493,8 +506,8 @@ for epoch in range(EPOCHS):
     #      ====================== OOOOOOOO k okay so  baiscallyh we are running and 
     #      over wreitihgn eth model if we got .. better "avg loss"
     #       
-    if avg_vloss < best_vloss:
-        best_vloss = avg_vloss
+    if avg_loss_for_current_epoch < best_vloss:
+        best_vloss = avg_vloss_for_current_epoch
         # we are ony going ot use the best on anyway 
         # um i se enor ason to sav ethoe ther chekc points
         #   adn improtly we nee odne asy to find model thatyou cn apss to infer.py
@@ -512,4 +525,4 @@ for epoch in range(EPOCHS):
 
     epoch_number += 1
 ### end code that in ee dto understand and write  in my own.. .... 
-  # TODO Mkae usre we squahs all thsi otu before pushing this up to armoete
+

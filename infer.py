@@ -139,4 +139,4 @@ with torch.no_grad():
 # and if we had gotten furthe away
 # we stoppped trianing
 # so ium i thi nwe dow ant to keep loopi9ng epocs
-print('idk what goes here:', the_actual_result_as_a_tensor.item())    
+print('inference result:', the_actual_result_as_a_tensor.item())    
