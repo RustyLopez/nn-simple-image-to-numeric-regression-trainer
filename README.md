@@ -57,3 +57,72 @@ Then copy an image into
 python infer.py %model name% test-input-image.png
 
 NOTE: This consumes the trained_model and so that must be generated first
+
+
+# TODO
+
+I don't love python
+a problem because it was selected early on as the defacto standard for AI
+Anyway
+I may create a CLI wrapper script for all the critical python libraries, 
+so that I can manage the logic in java or nodejs + typescript.
+
+Just exposes a set of methods you can invoke with args for each and lets
+you run them from an external process.
+
+Though I will probably clean up and leave the initial train and infer pyscripts in place
+in case anyone wants them as reference.
+
+But then I can do all the actual logic in java.
+
+Ideally we'd actually port the libraries and ports may exist. As well as other
+wrappers frankly. So something else to consider. But a port would naturally
+be far more involved and wouldn't have as much support as everyone else is doing python.
+
+THOUGH that may be less of an issue as the tech has kind of matured, and so
+may change less rapidly as far as the tooling goes. THe models and model architecture
+will continue to evolve but the actual , organizing data, getting it into the model,
+and inferring with it, "interface" code should probably be pretty stable at this point,
+and that's all this really is. 
+
+Also ideally we can handle models of all types and all types of
+data transformation
+
+image to text
+text to image
+image to more different image
+text to more different text ( llm )
+image to classification ( in this initial case a single class, with numeric weight )
+text to video ( currently just text to clip, so may need another layer)
+image to video
+clips to longer cut video
+ext to multiple clips, each clip then composed to video
+audio....
+whatever really that you'd need to convert
+with all the tools for fine tuning, adapting, patching, iterating on theoutput of,
+..etc
+
+And it can like comfy UI have a pipeline for chaining all those together.
+
+This could really just be an extensin for that ui.
+
+But I think I want to take a slightly different approach, but there will be some
+overlap.
+
+And I like the idea of realtime training.
+
+so host your model and you can have a live service that will feed in new data and outcomes as results
+as they are received, live updating your model.. maybe snapshotting every n intervals fo time.
+
+Retaining the last n model versions as well as maybe any tagged as exceptionally good.
+
+So being able to have a web ui to send in data, image, text whatever, and the real time learned outcome
+once the outcome is known, and have inference come back at you, in real time could be useful
+
+COuld even be linked to inference requests.
+
+So you are just constantly sending reference requests. And you get an id for your inference request. 
+
+And once you know the outcome of that inference, the actual truth, 
+
+then you send that back with the inference id, and it's added to your dataset.
